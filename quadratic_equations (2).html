@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadratic Equations Practice</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@400;500&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080e1c;
+  --card:#0f1a2e;
+  --card2:#152035;
+  --card3:#1a2840;
+  --border:rgba(255,255,255,.07);
+  --teal:#00c9b8;--teal2:#00f0dc;
+  --gold:#ffd166;
+  --green:#3dd68c;
+  --purple:#c084fc;
+  --red:#f87171;
+  --blue:#60a5fa;
+  --white:#e2eaf6;
+  --muted:#5c7094;
+  --muted2:#3d506e;
+}
+
+body{
+  font-family:'DM Sans',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--white);
+  min-height:100vh;
+  padding:28px 32px 60px;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 85% 5%, rgba(0,201,184,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 35% at 5% 85%, rgba(192,132,252,.05) 0%,transparent 55%);
+}
+
+sup{font-size:.6em;vertical-align:super;line-height:1}
+h1{font-size:26px;font-weight:800;letter-spacing:-.4px;margin-bottom:3px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+code{font-family:'DM Mono',monospace;font-size:12px;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:4px}
+
+/* ══════════════════════════════
+   CONFIG PANEL
+══════════════════════════════ */
+.config{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px 22px;margin-bottom:18px;
+  display:flex;flex-direction:column;gap:14px;
+}
+
+/* Method row */
+.mrow{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+
+/* Main method toggle */
+.mcheck{
+  display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;
+  padding:8px 14px;border-radius:8px;border:1.5px solid rgba(255,255,255,.1);
+  background:var(--card2);font-size:13px;font-weight:600;transition:all .2s;
+  white-space:nowrap;
+}
+.mcheck:hover{border-color:var(--teal)}
+.mcheck.on{border-color:var(--teal);background:rgba(0,201,184,.1);color:var(--teal2)}
+.mcheck input{display:none}
+.mchkbox{
+  width:17px;height:17px;border-radius:4px;border:1.5px solid var(--muted);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;
+}
+.mcheck.on .mchkbox{background:var(--teal);border-color:var(--teal)}
+.mchkbox svg{width:10px;height:10px;fill:none;stroke:#080e1c;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+.mcheck.on .mchkbox svg{opacity:1}
+
+/* Sub-type pills */
+.spills{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding-top:2px}
+.spill{
+  font-size:11px;font-weight:700;letter-spacing:.4px;padding:4px 11px;
+  border-radius:20px;border:1.5px solid var(--muted2);color:var(--muted);
+  cursor:pointer;transition:all .2s;user-select:none;
+}
+.spill:hover{border-color:var(--teal);color:var(--teal)}
+.spill.on{border-color:var(--teal);background:rgba(0,201,184,.1);color:var(--teal2)}
+.spill input{display:none}
+
+/* Options row */
+.orow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border)}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);user-select:none;transition:color .2s}
+.toggle:hover{color:var(--white)}
+.toggle.on{color:var(--teal2)}
+.toggle input{display:none}
+.sw{width:32px;height:18px;background:var(--muted2);border-radius:9px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on .sw{background:var(--teal)}
+.sw::after{content:'';position:absolute;width:12px;height:12px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle.on .sw::after{left:17px}
+
+.gbtn{
+  margin-left:auto;background:var(--teal);border:none;color:#080e1c;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:800;
+  padding:10px 26px;border-radius:9px;cursor:pointer;transition:all .2s;
+  white-space:nowrap;align-self:flex-start;
+}
+.gbtn:hover{background:var(--teal2);transform:translateY(-1px)}
+
+/* ══════════════════════════════
+   MESSAGES
+══════════════════════════════ */
+.errmsg{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:var(--red);border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;display:none;margin-bottom:14px}
+.errmsg.on{display:block}
+.hintbox{background:rgba(192,132,252,.07);border:1px solid rgba(192,132,252,.2);border-radius:10px;padding:12px 18px;margin-bottom:18px;font-size:13px;color:rgba(226,234,246,.72);display:none;line-height:1.75}
+.hintbox.on{display:block}
+.hintbox strong{color:var(--purple)}
+
+/* ══════════════════════════════
+   QUESTION GRID
+══════════════════════════════ */
+.qgrid{display:flex;flex-direction:column;gap:10px}
+
+.qrow{
+  background:var(--card);border:1.5px solid var(--border);border-radius:12px;
+  padding:14px 16px;
+  display:grid;grid-template-columns:26px 1fr;gap:10px;
+  transition:border-color .25s,background .25s;
+}
+.qrow.ok      {border-color:var(--green); background:rgba(61,214,140,.04)}
+.qrow.bad     {border-color:var(--red);   background:rgba(248,113,113,.04)}
+.qrow.partial {border-color:var(--gold);  background:rgba(255,209,102,.04)}
+
+.qnum{font-size:13px;font-weight:700;color:var(--muted);padding-top:4px;text-align:center}
+.qbody{display:flex;flex-direction:column;gap:10px}
+
+/* Question header */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qexpr{font-size:18px;font-weight:700;font-family:'DM Mono',monospace;letter-spacing:-.3px}
+.qtag{
+  font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:3px 9px;border-radius:20px;border:1.5px solid;
+}
+.qtag.nfl {border-color:rgba(0,201,184,.5); color:var(--teal)}
+.qtag.cts {border-color:rgba(192,132,252,.5);color:var(--purple)}
+.qtag.qf  {border-color:rgba(255,209,102,.5);color:var(--gold)}
+
+/* Answer area */
+.qans{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+
+.agroup{display:flex;flex-direction:column;gap:4px}
+.albl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.ainp{
+  background:var(--card2);border:1.5px solid rgba(255,255,255,.1);border-radius:7px;
+  padding:8px 12px;font-size:14px;font-weight:500;color:var(--white);
+  font-family:'DM Mono',monospace;width:190px;outline:none;transition:border-color .2s;
+}
+.ainp:focus{border-color:var(--teal)}
+.ainp::placeholder{color:var(--muted2);font-weight:400;font-size:12px;font-family:'DM Sans',sans-serif}
+.ainp:disabled{opacity:.6;cursor:not-allowed}
+.afeedback{font-size:12px;font-weight:700;min-height:16px;margin-top:2px}
+.afeedback.ok {color:var(--green)}
+.afeedback.bad{color:var(--red)}
+
+/* No-solution checkbox */
+.nosol{
+  display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;
+  padding:8px 13px;border-radius:7px;border:1.5px solid rgba(255,255,255,.1);
+  background:var(--card2);font-size:13px;font-weight:600;color:var(--muted);
+  transition:all .2s;align-self:flex-end;white-space:nowrap;
+}
+.nosol:hover{border-color:rgba(248,113,113,.5)}
+.nosol.on{border-color:var(--red);background:rgba(248,113,113,.1);color:var(--red)}
+.nosol input{display:none}
+.nschk{
+  width:16px;height:16px;border-radius:3px;border:1.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.nschk svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+.nosol.on .nschk svg{opacity:1}
+
+/* ══════════════════════════════
+   STEP PANEL
+══════════════════════════════ */
+.stepwrap{grid-column:1/-1;display:none;margin-top:6px}
+.stepwrap.on{display:block}
+.sbox{background:var(--card2);border:1px solid rgba(248,113,113,.2);border-radius:10px;overflow:hidden}
+.shdr{
+  background:rgba(248,113,113,.1);padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.slbl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--red)}
+.sans{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;color:var(--white)}
+.sbody{padding:12px 16px;display:flex;flex-direction:column}
+
+.ws{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ws:last-child{border-bottom:none;padding-bottom:2px}
+.wsn{width:20px;height:20px;border-radius:50%;background:rgba(248,113,113,.2);border:1px solid rgba(248,113,113,.35);color:var(--red);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.wst{font-size:13.5px;line-height:1.8;color:rgba(226,234,246,.85)}
+.wst sup{font-size:.6em;vertical-align:super}
+.wst b{color:var(--white)}
+.wst .em{color:var(--teal2);font-weight:700;font-family:'DM Mono',monospace}
+.wst .hi{color:var(--gold);font-weight:700}
+.wst .ok{color:var(--green);font-weight:800;font-size:15px;font-family:'DM Mono',monospace}
+
+/* ══════════════════════════════
+   BOTTOM
+══════════════════════════════ */
+.bot{margin-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.chkbtn{
+  background:var(--gold);border:none;color:#080e1c;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:800;
+  padding:12px 34px;border-radius:10px;cursor:pointer;transition:all .2s;
+}
+.chkbtn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.chkbtn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.scorebl{font-size:15px;font-weight:700;opacity:0;transition:opacity .4s}
+.scorebl.on{opacity:1}
+.scorebl .snum{font-size:22px;font-weight:800;color:var(--teal)}
+
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.35}
+</style>
+</head>
+<body>
+
+<h1>Quadratic Equations</h1>
+<p class="sub">Select methods, generate questions, then solve. Type <code>sqrt(n)</code> for surd answers, e.g. <code>1+sqrt(2)</code> or <code>(3-sqrt(5))/2</code>.</p>
+
+<!-- ══ CONFIG ══ -->
+<div class="config">
+
+  <div class="mrow">
+
+    <!-- NFL -->
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label class="mcheck on" id="w-nfl" onclick="toggleMethod('nfl')">
+        <input type="checkbox" id="cb-nfl" checked>
+        <div class="mchkbox"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        Null Factor Law
+      </label>
+      <div class="spills" id="nfl-pills">
+        <label class="spill on" id="w-nfl-mo" onclick="togglePill('nfl-mo')"><input type="checkbox" id="cb-nfl-mo" checked>Monic</label>
+        <label class="spill on" id="w-nfl-nm" onclick="togglePill('nfl-nm')"><input type="checkbox" id="cb-nfl-nm" checked>Non-Monic</label>
+        <label class="spill on" id="w-nfl-ds" onclick="togglePill('nfl-ds')"><input type="checkbox" id="cb-nfl-ds" checked>DoTS</label>
+      </div>
+    </div>
+
+    <!-- CTS -->
+    <label class="mcheck" id="w-cts" onclick="toggleMethod('cts')" style="margin-left:4px">
+      <input type="checkbox" id="cb-cts">
+      <div class="mchkbox"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+      Completing the Square
+    </label>
+
+    <!-- QF -->
+    <label class="mcheck" id="w-qf" onclick="toggleMethod('qf')" style="margin-left:4px">
+      <input type="checkbox" id="cb-qf">
+      <div class="mchkbox"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+      Quadratic Formula
+    </label>
+
+    <button class="gbtn" onclick="generate()">&#9654; Generate</button>
+  </div>
+
+  <div class="orow">
+    <label class="toggle on" id="tog-method" onclick="toggleOpt('method')">
+      <input type="checkbox" id="cb-method" checked>
+      <div class="sw"></div>
+      Show method
+    </label>
+    <label class="toggle on" id="tog-surd" onclick="toggleOpt('surd')">
+      <input type="checkbox" id="cb-surd" checked>
+      <div class="sw"></div>
+      Surd answers
+    </label>
+    <label class="toggle on" id="tog-nosol" onclick="toggleOpt('nosol')">
+      <input type="checkbox" id="cb-nosol" checked>
+      <div class="sw"></div>
+      No-solution questions
+    </label>
+  </div>
+</div>
+
+<div class="errmsg" id="errmsg">&#9888; Please select at least one method.</div>
+
+<div class="hintbox" id="hintbox">
+  <strong>How to enter answers:</strong><br>
+  &bull; You can write <code>3</code> or <code>x=3</code> &mdash; the <code>x=</code> prefix is optional<br>
+  &bull; Fractions: <code>1/2</code> or <code>x=1/2</code><br>
+  &bull; Surds: <code>1+sqrt(2)</code> &nbsp; <code>x=1-sqrt(3)</code> &nbsp; <code>(3+sqrt(5))/2</code><br>
+  &bull; Spaces are fine anywhere. Order of answers doesn't matter. Leave Answer 2 blank for a repeated root.
+</div>
+
+<div class="qgrid" id="qgrid">
+  <div class="empty">
+    <div class="empty-icon">&#10006;</div>
+    <div>Select methods above and press <strong>Generate</strong> to start.</div>
+  </div>
+</div>
+
+<div class="bot">
+  <button class="chkbtn" id="chkbtn" onclick="checkAll()" disabled>&#10003; Check Answers</button>
+  <div class="scorebl" id="scorebl"></div>
+</div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   MATH UTILITIES
+══════════════════════════════════════ */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a;}
+function ri(lo,hi){return Math.floor(Math.random()*(hi-lo+1))+lo;}
+function rnz(lo,hi){var v;do{v=ri(lo,hi);}while(v===0);return v;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+// Simplify sqrt(n) = out * sqrt(ins)
+function simpSqrt(n){
+  if(n<=0)return{out:0,ins:n};
+  var out=1,rem=n;
+  for(var i=Math.floor(Math.sqrt(rem));i>=2;i--){
+    if(rem%(i*i)===0){out=i;rem=rem/(i*i);break;}
+  }
+  return{out:out,ins:rem};
+}
+
+// Reduce fraction p/q, returns {n,d} with d>0
+function frac(p,q){
+  if(q===0)return null;
+  var g=gcd(Math.abs(p),Math.abs(q));
+  p=p/g;q=q/g;
+  if(q<0){p=-p;q=-q;}
+  return{n:p,d:q};
+}
+
+/* ══════════════════════════════════════
+   ANSWER TYPES
+   {type:'int',   v}
+   {type:'frac',  n, d}          d>1, reduced
+   {type:'surd',  rat, out, ins, denom}   = (rat + out*sqrt(ins)) / denom
+   {type:'none'}
+══════════════════════════════════════ */
+
+// Solve ax²+bx+c=0, returns {x1, x2} or null (no real roots)
+// x2===null means repeated root
+function solve(a,b,c){
+  var disc=b*b-4*a*c;
+  if(disc<0)return null;
+
+  // Helper: build rational answer from numerator/denominator integers
+  function rat(num,den){
+    var f=frac(num,den);
+    if(!f)return{type:'int',v:0};
+    return f.d===1?{type:'int',v:f.n}:{type:'frac',n:f.n,d:f.d};
+  }
+
+  if(disc===0){
+    return{x1:rat(-b,2*a),x2:null};
+  }
+
+  var sq=simpSqrt(disc);
+  // x = (-b ± sq.out*sqrt(sq.ins)) / (2a)
+  var num=-b, k=sq.out, m=sq.ins, den=2*a;
+  // Reduce by gcd(|num|, k, |den|)
+  var g=gcd(gcd(Math.abs(num),k),Math.abs(den));
+  num/=g; k/=g; den/=g;
+  if(den<0){num=-num;k=-k;den=-den;}
+
+  // If ins is a perfect square the roots are rational
+  var sqm=Math.round(Math.sqrt(m));
+  if(sqm*sqm===m){
+    return{x1:rat(num+k*sqm,den),x2:rat(num-k*sqm,den)};
+  }
+
+  return{
+    x1:{type:'surd',rat:num,out:k,   ins:m,denom:den},
+    x2:{type:'surd',rat:num,out:-k,  ins:m,denom:den}
+  };
+}
+
+/* ══════════════════════════════════════
+   DISPLAY HELPERS
+══════════════════════════════════════ */
+function sgn(n){return n<0?' \u2212 ':' + ';}
+
+// (px+q) as HTML
+function bkt(p,q){
+  var xp=(p<0?'\u2212':'')+(Math.abs(p)===1?'':Math.abs(p))+'x';
+  var cp=q===0?'':(q<0?' \u2212 ':' + ')+Math.abs(q);
+  return '('+xp+cp+')';}
+
+// ax²+bx+c as HTML
+function poly(a,b,c){
+  var s=(a<0?'\u2212':'')+(Math.abs(a)===1?'':Math.abs(a))+'x<sup>2</sup>';
+  if(b!==0)s+=sgn(b)+(Math.abs(b)===1?'':Math.abs(b))+'x';
+  if(c!==0)s+=sgn(c)+Math.abs(c);
+  return s;}
+
+// Answer object → display HTML
+function dispAns(x){
+  if(!x)return '&mdash;';
+  if(x.type==='none')return 'No real solutions';
+  if(x.type==='int')return ''+x.v;
+  if(x.type==='frac')return x.n+'/'+x.d;
+  // surd
+  var r=x.rat,k=x.out,m=x.ins,d=x.denom;
+  var sq=(Math.abs(k)===1?'':Math.abs(k))+'\u221a'+m;
+  var mid=k<0?' \u2212 ':' + ';
+  var numer=r===0?(k<0?'\u2212'+sq:sq):(r+mid+sq);
+  return d===1?numer:'('+numer+')/'+d;
+}
+
+// Answer object → canonical string for round-trip input
+function canonical(x){
+  if(!x)return '';
+  if(x.type==='int')return ''+x.v;
+  if(x.type==='frac')return x.n+'/'+x.d;
+  var r=x.rat,k=x.out,m=x.ins,d=x.denom;
+  var sq=(Math.abs(k)===1?'':Math.abs(k))+'sqrt('+m+')';
+  var mid=k<0?'-':'+';
+  var numer=r===0?(k<0?'-'+sq:sq):(r+mid+sq);
+  return d===1?numer:'('+numer+')/'+d;
+}
+
+/* ══════════════════════════════════════
+   PARSE USER INPUT
+══════════════════════════════════════ */
+function parseAns(raw){
+  if(!raw||!raw.trim())return null;
+  var s=raw.replace(/\u2212/g,'-').replace(/\u2013/g,'-').replace(/\s/g,'').toLowerCase();
+  // Strip optional "x=" or "x =" prefix so students can type e.g. "x=3" or "x=1+sqrt(2)"
+  s=s.replace(/^x=/,'');
+
+  // sqrt present
+  if(s.includes('sqrt')){
+    var denom=1,inner=s;
+    // strip outer (…)/d
+    var fm=s.match(/^\((.+)\)\/(-?\d+)$/);
+    if(fm){inner=fm[1];denom=parseInt(fm[2],10);}
+    if(!denom||denom===0)return null;
+
+    // inner patterns:
+    //  rat+sqrt(m)   rat-sqrt(m)
+    //  rat+k*sqrt(m) rat-k*sqrt(m)
+    //  sqrt(m)       -sqrt(m)
+    //  k*sqrt(m)     -k*sqrt(m)
+    var rat=0,k=1,m;
+    var p;
+
+    // rat ± k*sqrt(m)
+    p=inner.match(/^(-?\d+)([+\-])(\d+)\*?sqrt\((\d+)\)$/);
+    if(p){rat=+p[1];k=p[2]==='-'?-+p[3]:+p[3];m=+p[4];}
+    else{
+      // rat ± sqrt(m)
+      p=inner.match(/^(-?\d+)([+\-])sqrt\((\d+)\)$/);
+      if(p){rat=+p[1];k=p[2]==='-'?-1:1;m=+p[3];}
+      else{
+        // ±k*sqrt(m) or ±sqrt(m)
+        p=inner.match(/^(-?\d*)\*?sqrt\((\d+)\)$/);
+        if(p){
+          var ks=p[1];
+          k=(ks===''||ks==='+')?1:ks==='-'?-1:+ks;
+          if(isNaN(k))k=1;
+          m=+p[2];
+        }
+        else return null;
+      }
+    }
+    if(isNaN(rat)||isNaN(k)||isNaN(m)||isNaN(denom))return null;
+    // normalise
+    var g=gcd(gcd(Math.abs(rat),Math.abs(k)),Math.abs(denom));
+    rat/=g;k/=g;denom/=g;
+    if(denom<0){rat=-rat;k=-k;denom=-denom;}
+    return{type:'surd',rat:rat,out:k,ins:m,denom:denom};
+  }
+
+  // fraction p/q
+  var fm2=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(fm2){
+    var f=frac(+fm2[1],+fm2[2]);
+    if(!f)return null;
+    return f.d===1?{type:'int',v:f.n}:{type:'frac',n:f.n,d:f.d};
+  }
+
+  // integer
+  if(/^-?\d+$/.test(s))return{type:'int',v:+s};
+
+  return null;
+}
+
+/* ══════════════════════════════════════
+   ANSWER EQUALITY
+══════════════════════════════════════ */
+function eqAns(a,b){
+  if(!a||!b)return false;
+  if(a.type!==b.type)return false;
+  if(a.type==='none')return true;
+  if(a.type==='int')return a.v===b.v;
+  if(a.type==='frac')return a.n===b.n&&a.d===b.d;
+  if(a.type==='surd'){
+    // normalise both
+    function norm(s){
+      var g=gcd(gcd(Math.abs(s.rat),Math.abs(s.out)),Math.abs(s.denom));
+      var r=s.rat/g,k=s.out/g,d=s.denom/g;
+      if(d<0){r=-r;k=-k;d=-d;}
+      return{rat:r,out:k,ins:s.ins,denom:d};
+    }
+    var na=norm(a),nb=norm(b);
+    return na.rat===nb.rat&&na.out===nb.out&&na.ins===nb.ins&&na.denom===nb.denom;
+  }
+  return false;
+}
+
+/* ══════════════════════════════════════
+   CHECKING USER ANSWERS
+══════════════════════════════════════ */
+function checkQ(q,raw1,raw2,noSolChecked){
+  if(q.noSol){
+    var ok=noSolChecked;
+    return{overall:ok,ok1:null,ok2:null,noSolOk:ok};
+  }
+
+  var u1=parseAns(raw1);
+  var u2=parseAns(raw2);
+  var correct=[];
+  if(q.x1)correct.push(q.x1);
+  if(q.x2)correct.push(q.x2);
+
+  if(correct.length===1){
+    // Repeated root — accept if either box matches (allow leaving second blank)
+    var m1=eqAns(u1,correct[0]);
+    var m2=raw2.trim()===''?true:eqAns(u2,correct[0]);
+    return{overall:m1,ok1:m1,ok2:raw2.trim()===''?null:m2,noSolOk:false};
+  }
+
+  // Two distinct roots — try both orderings
+  if((eqAns(u1,correct[0])&&eqAns(u2,correct[1]))||(eqAns(u1,correct[1])&&eqAns(u2,correct[0]))){
+    return{overall:true,ok1:true,ok2:true,noSolOk:false};
+  }
+  // Partial feedback — each input checked independently against either root
+  var ok1=eqAns(u1,correct[0])||eqAns(u1,correct[1]);
+  var ok2=eqAns(u2,correct[0])||eqAns(u2,correct[1]);
+  // Guard: same answer typed twice (normalize before comparing)
+  if(ok1&&ok2){
+    var n1=raw1.replace(/\s/g,'').toLowerCase();
+    var n2=raw2.replace(/\s/g,'').toLowerCase();
+    if(n1===n2) ok2=false;
+  }
+  return{overall:ok1&&ok2,ok1:ok1,ok2:ok2,noSolOk:false};
+}
+
+/* ══════════════════════════════════════
+   GENERATORS
+══════════════════════════════════════ */
+var allowSurd, allowNone;
+
+function genNFL_Monic(){
+  var r1,r2;
+  do{r1=ri(-9,9);r2=ri(-9,9);}while(!r1||!r2||r1===r2);
+  var B=-(r1+r2),C=r1*r2;
+  var cf=solve(1,B,C);
+  return{method:'nfl',sub:'monic',a:1,b:B,c:C,
+    html:poly(1,B,C)+' = 0',noSol:false,x1:cf.x1,x2:cf.x2};
+}
+
+function genNFL_NonMonic(){
+  var p,q,r,s,A,B,C,t=0;
+  do{
+    t++;if(t>800)throw 0;
+    p=pick([2,2,2,3,3]);r=pick([1,1,2,3]);
+    if(p===1&&r===1)continue;
+    q=rnz(-6,6);s=rnz(-6,6);
+    A=p*r;B=p*s+q*r;C=q*s;
+    if(Math.abs(B)>20||Math.abs(C)>24)continue;
+    if(gcd(gcd(Math.abs(A),Math.abs(B)),Math.abs(C))>1)continue;
+    break;
+  }while(true);
+  var cf=solve(A,B,C);
+  return{method:'nfl',sub:'nonmonic',a:A,b:B,c:C,
+    html:poly(A,B,C)+' = 0',noSol:false,x1:cf.x1,x2:cf.x2};
+}
+
+function genNFL_DOTS(){
+  var a=pick([1,1,1,2,2,3]);
+  var b=pick([1,2,3,4,5,6,7]);
+  var A=a*a,B=b*b;
+  var cf=solve(A,0,-B);
+  return{method:'nfl',sub:'dots',a:A,b:0,c:-B,
+    html:(A===1?'':A)+'x<sup>2</sup> \u2212 '+B+' = 0',
+    noSol:false,x1:cf.x1,x2:cf.x2};
+}
+
+function genCTS(){
+  var t=0;
+  while(t++<600){
+    var a=pick([1,1,1,2]);
+    var b=ri(-8,8);
+    var c=ri(-10,10);
+    if(!b&&!c)continue;
+    if(a===1&&b%2!==0)continue; // keep halving clean for CTS
+    var disc=b*b-4*a*c;
+    if(disc<0&&!allowNone)continue;
+    if(disc>0){
+      var sq=simpSqrt(disc);
+      var isRat=(Math.round(Math.sqrt(disc))===Math.sqrt(disc));
+      if(!isRat&&!allowSurd)continue;
+    }
+    if(gcd(gcd(Math.abs(a),Math.abs(b)),Math.abs(c))>1)continue;
+    var cf=disc<0?null:solve(a,b,c);
+    return{method:'cts',sub:'any',a:a,b:b,c:c,
+      html:poly(a,b,c)+' = 0',
+      noSol:disc<0,x1:cf?cf.x1:null,x2:cf?cf.x2:null};
+  }
+  throw 0;
+}
+
+function genQF(){
+  var t=0;
+  while(t++<600){
+    var a=pick([1,1,2,2,3]);
+    var b=rnz(-9,9);
+    var c=rnz(-9,9);
+    var disc=b*b-4*a*c;
+    if(disc<0&&!allowNone)continue;
+    if(disc===0)continue; // QF looks better with two distinct roots
+    if(disc>0){
+      var isRat=(Math.round(Math.sqrt(disc))===Math.sqrt(disc));
+      if(!isRat&&!allowSurd)continue;
+    }
+    if(gcd(gcd(Math.abs(a),Math.abs(b)),Math.abs(c))>1)continue;
+    var cf=disc<0?null:solve(a,b,c);
+    return{method:'qf',sub:'any',a:a,b:b,c:c,
+      html:poly(a,b,c)+' = 0',
+      noSol:disc<0,x1:cf?cf.x1:null,x2:cf?cf.x2:null};
+  }
+  throw 0;
+}
+
+/* ══════════════════════════════════════
+   STEP-BY-STEP SOLUTIONS
+══════════════════════════════════════ */
+function S(n,title,body){
+  return '<div class="ws"><div class="wsn">'+n+'</div>'+
+    '<div class="wst"><b>'+title+'</b><br>'+body+'</div></div>';
+}
+
+function stepsNFL(q){
+  var a=q.a,b=q.b,c=q.c;
+  var h='';
+  if(q.sub==='dots'){
+    var sa=Math.round(Math.sqrt(a)),sc=Math.round(Math.sqrt(Math.abs(c)));
+    var lx=(sa===1?'':''+sa)+'x';
+    h+=S(1,'Recognise Difference of Two Squares',
+      '<span class="em">'+poly(a,0,c)+'</span><br>'+
+      '= <span class="em">('+lx+' + '+sc+')('+lx+' \u2212 '+sc+')</span>');
+    h+=S(2,'Apply Null Factor Law: set each bracket to zero',
+      '<span class="em">'+lx+' + '+sc+' = 0</span> &nbsp;&rarr;&nbsp; x = <span class="hi">\u2212'+sc+'</span><br>'+
+      '<span class="em">'+lx+' \u2212 '+sc+' = 0</span> &nbsp;&rarr;&nbsp; x = <span class="hi">'+sc+'</span>');
+    h+=S(3,'Solutions','<span class="ok">x = '+dispAns(q.x1)+'</span> &nbsp;or&nbsp; <span class="ok">x = '+dispAns(q.x2)+'</span>');
+  } else {
+    // Build bracket display from roots
+    function bktFromRoot(x){
+      if(!x)return'(?)';
+      if(x.type==='int')return bkt(1,-x.v);
+      if(x.type==='frac')return bkt(x.d,-x.n); // (dx - n) = d(x - n/d)
+      return'(?)';
+    }
+    var f1=bktFromRoot(q.x1),f2=q.x2?bktFromRoot(q.x2):'';
+    // compute any leading scale factor
+    var prefix='';
+    if(q.sub==='nonmonic'){
+      var innerA=q.x1&&q.x1.type==='frac'?q.x1.d:1;
+      var innerB=q.x2&&q.x2.type==='frac'?q.x2.d:1;
+      var scale=a/(innerA*innerB);
+      if(Math.abs(scale)>1)prefix=scale;
+    }
+    h+=S(1,'Factorise',
+      '<span class="em">'+poly(a,b,c)+' = 0</span><br>'+
+      '\u27f6 <span class="em">'+(prefix?prefix:'')+''+f1+''+(f2?f2:'')+'= 0</span>');
+    h+=S(2,'Apply Null Factor Law: if A \u00d7 B = 0, then A = 0 or B = 0',
+      'Set each factor equal to zero and solve.');
+    h+=S(3,'Solutions',
+      '<span class="ok">x = '+dispAns(q.x1)+'</span>'+
+      (q.x2?' &nbsp;or&nbsp; <span class="ok">x = '+dispAns(q.x2)+'</span>':''));
+  }
+  return h;
+}
+
+function stepsCTS(q){
+  var a=q.a,b=q.b,c=q.c;
+  var disc=b*b-4*a*c;
+  var h='';
+  var sn=1;
+
+  if(a!==1){
+    h+=S(sn++,'Divide every term by <span class="hi">'+a+'</span>',
+      poly(a,b,c)+' = 0 &nbsp;\u27f6&nbsp; '+
+      'x<sup>2</sup>'+sgn(b/a)+(Math.abs(b/a)===1?'':Math.abs(b/a))+'x'+sgn(c/a)+Math.abs(c/a)+' = 0');
+  }
+  var half=b/(2*a);
+  var rhs=half*half-c/a;
+  h+=S(sn++,'Move constant to the right-hand side',
+    'x<sup>2</sup>'+sgn(b/a)+(Math.abs(b/a)===1?'':Math.abs(b/a))+'x = '+(-(c/a)));
+  h+=S(sn++,'Complete the square: add <span class="hi">('+half+')<sup>2</sup> = '+half*half+'</span> to both sides',
+    '(x '+sgn(half).trim()+' <span class="hi">'+Math.abs(half)+'</span>)<sup>2</sup> = <span class="hi">'+rhs+'</span>');
+
+  if(rhs<0){
+    h+=S(sn,'Interpret: RHS is negative',
+      'A square cannot equal a negative number, so there are <span class="ok">no real solutions</span>.');
+    return h;
+  }
+  var sq=simpSqrt(Math.round(rhs*1000)/1000|0);
+  var sqDisc=simpSqrt(disc);
+  var sqRhsDisp=sqDisc.out===1?'\u221a'+sqDisc.ins:sqDisc.out+'\u221a'+sqDisc.ins;
+  h+=S(sn++,'Take the square root of both sides',
+    'x + <span class="hi">'+half+'</span> = \u00b1<span class="hi">'+sqRhsDisp+'</span>');
+  h+=S(sn,'Solve for x: subtract <span class="hi">'+half+'</span> from both sides',
+    '<span class="ok">x = '+dispAns(q.x1)+'</span>'+
+    (q.x2?' &nbsp;or&nbsp; <span class="ok">x = '+dispAns(q.x2)+'</span>':''));
+  return h;
+}
+
+function stepsQF(q){
+  var a=q.a,b=q.b,c=q.c;
+  var disc=b*b-4*a*c;
+  var h='';
+  h+=S(1,'Identify a, b, c',
+    '<span class="hi">a = '+a+'</span>,&nbsp; <span class="hi">b = '+b+'</span>,&nbsp; <span class="hi">c = '+c+'</span>');
+  h+=S(2,'Quadratic formula',
+    'x = <span class="em">(&minus;b &plusmn; &radic;(b&sup2; &minus; 4ac)) &divide; (2a)</span>');
+  h+=S(3,'Calculate the discriminant &Delta; = b&sup2; &minus; 4ac',
+    '&Delta; = ('+b+')<sup>2</sup> \u2212 4\u00d7'+a+'\u00d7('+c+')'+
+    ' = '+b*b+' \u2212 ('+4*a*c+')'+
+    ' = <span class="hi">'+disc+'</span>');
+  if(disc<0){
+    h+=S(4,'Interpret &Delta; < 0',
+      '&Delta; = <span class="hi">'+disc+' < 0</span> &nbsp;&rArr;&nbsp; <span class="ok">No real solutions.</span>');
+    return h;
+  }
+  var sq=simpSqrt(disc);
+  var sqDisp=(sq.out===1?'':sq.out)+'\u221a'+sq.ins;
+  h+=S(4,'Substitute into the formula',
+    'x = (\u2212('+b+') &plusmn; \u221a<span class="hi">'+disc+'</span>) / (2\u00d7'+a+')<br>'+
+    '= (<span class="hi">'+(-b)+'</span> &plusmn; <span class="hi">'+sqDisp+'</span>) / <span class="hi">'+(2*a)+'</span>');
+  if(disc>0){
+    h+=S(5,'Final solutions',
+      '<span class="ok">x = '+dispAns(q.x1)+'</span> &nbsp;or&nbsp; <span class="ok">x = '+dispAns(q.x2)+'</span>');
+  }
+  return h;
+}
+
+/* ══════════════════════════════════════
+   UI HELPERS
+══════════════════════════════════════ */
+function toggleMethod(id){
+  var cb=document.getElementById('cb-'+id);
+  var w=document.getElementById('w-'+id);
+  cb.checked=!cb.checked;
+  w.classList.toggle('on',cb.checked);
+  if(id==='nfl'){
+    document.getElementById('nfl-pills').style.display=cb.checked?'flex':'none';
+  }
+}
+function togglePill(id){
+  var cb=document.getElementById('cb-'+id);
+  var w=document.getElementById('w-'+id);
+  cb.checked=!cb.checked;
+  w.classList.toggle('on',cb.checked);
+}
+function toggleOpt(id){
+  var cb=document.getElementById('cb-'+id);
+  var w=document.getElementById('tog-'+id);
+  cb.checked=!cb.checked;
+  w.classList.toggle('on',cb.checked);
+}
+function toggleNoSol(i){
+  var wrap=document.getElementById('ns-'+i);
+  var cb=document.getElementById('nscb-'+i);
+  cb.checked=!cb.checked;
+  wrap.classList.toggle('on',cb.checked);
+  // Grey out text inputs when ticked
+  document.getElementById('a1-'+i).disabled=cb.checked;
+  document.getElementById('a2-'+i).disabled=cb.checked;
+}
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+var questions=[];
+
+/* ══════════════════════════════════════
+   GENERATE
+══════════════════════════════════════ */
+function generate(){
+  var nfl =document.getElementById('cb-nfl').checked;
+  var cts =document.getElementById('cb-cts').checked;
+  var qf  =document.getElementById('cb-qf').checked;
+  var err=document.getElementById('errmsg');
+  if(!nfl&&!cts&&!qf){err.classList.add('on');return;}
+  err.classList.remove('on');
+
+  allowSurd=document.getElementById('cb-surd').checked;
+  allowNone=document.getElementById('cb-nosol').checked;
+
+  var nmo=document.getElementById('cb-nfl-mo').checked;
+  var nnm=document.getElementById('cb-nfl-nm').checked;
+  var nds=document.getElementById('cb-nfl-ds').checked;
+
+  var pool=[];
+  if(nfl){
+    if(nmo)pool.push('nfl_mo');
+    if(nnm)pool.push('nfl_nm');
+    if(nds)pool.push('nfl_ds');
+  }
+  if(cts)pool.push('cts');
+  if(qf) pool.push('qf');
+  if(!pool.length){err.classList.add('on');return;}
+
+  questions=[];
+  var tries=0;
+  while(questions.length<10&&tries<5000){
+    tries++;
+    var type=pick(pool),q;
+    try{
+      switch(type){
+        case'nfl_mo':q=genNFL_Monic();break;
+        case'nfl_nm':q=genNFL_NonMonic();break;
+        case'nfl_ds':q=genNFL_DOTS();break;
+        case'cts':   q=genCTS();break;
+        default:     q=genQF();
+      }
+    }catch(e){continue;}
+    if(!q)continue;
+    if(questions.some(function(x){return x.html===q.html;}))continue;
+    questions.push(q);
+  }
+
+  renderQs();
+  document.getElementById('chkbtn').disabled=false;
+  document.getElementById('scorebl').classList.remove('on');
+  document.getElementById('hintbox').classList.add('on');
+}
+
+/* ══════════════════════════════════════
+   RENDER
+══════════════════════════════════════ */
+function renderQs(){
+  var grid=document.getElementById('qgrid');
+  grid.innerHTML='';
+  var showMethod=document.getElementById('cb-method').checked;
+  var methodNames={nfl:'Null Factor Law',cts:'Completing the Square',qf:'Quadratic Formula'};
+
+  questions.forEach(function(q,i){
+    var row=document.createElement('div');
+    row.className='qrow';row.id='row'+i;
+
+    var tagHTML=showMethod
+      ?'<span class="qtag '+q.method+'">'+methodNames[q.method]+'</span>'
+      :'';
+
+    var isDouble=q.x1&&!q.x2;
+    var ph2=isDouble?'same root (or leave blank)':'e.g. -3 or x=-3';
+
+    row.innerHTML=
+      '<div class="qnum">'+(i+1)+'</div>'+
+      '<div class="qbody">'+
+        '<div class="qhead">'+
+          '<span class="qexpr">'+q.html+'</span>'+tagHTML+
+        '</div>'+
+        '<div class="qans">'+
+          '<div class="agroup">'+
+            '<div class="albl">Answer 1</div>'+
+            '<input class="ainp" id="a1-'+i+'" type="text" placeholder="e.g. 3 or x=3" autocomplete="off" spellcheck="false">'+
+            '<div class="afeedback" id="f1-'+i+'"></div>'+
+          '</div>'+
+          '<div class="agroup">'+
+            '<div class="albl">Answer 2</div>'+
+            '<input class="ainp" id="a2-'+i+'" type="text" placeholder="'+ph2+'" autocomplete="off" spellcheck="false">'+
+            '<div class="afeedback" id="f2-'+i+'"></div>'+
+          '</div>'+
+          '<div class="agroup">'+
+            '<div class="albl">&nbsp;</div>'+
+            '<div class="nosol" id="ns-'+i+'" onclick="toggleNoSol('+i+')">'+
+              '<input type="checkbox" id="nscb-'+i+'">'+
+              '<div class="nschk"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>'+
+              'No solution'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+
+    var sw=document.createElement('div');
+    sw.className='stepwrap';sw.id='sw'+i;
+    row.querySelector('.qbody').appendChild(sw);
+    grid.appendChild(row);
+  });
+}
+
+/* ══════════════════════════════════════
+   CHECK ALL
+══════════════════════════════════════ */
+function checkAll(){
+  var numOK=0;
+  questions.forEach(function(q,i){
+    var row =document.getElementById('row'+i);
+    var a1  =document.getElementById('a1-'+i);
+    var a2  =document.getElementById('a2-'+i);
+    var f1  =document.getElementById('f1-'+i);
+    var f2  =document.getElementById('f2-'+i);
+    var nscb=document.getElementById('nscb-'+i);
+    var sw  =document.getElementById('sw'+i);
+
+    var result=checkQ(q,a1.value,a2.value,nscb.checked);
+
+    row.classList.remove('ok','bad','partial');
+    sw.classList.remove('on');
+    f1.textContent='';f2.textContent='';
+    f1.className='afeedback';f2.className='afeedback';
+
+    // Row colour: green=all correct, gold=partial (one right one wrong), red=all wrong
+    var hasPartial=!result.overall&&!q.noSol&&(result.ok1||result.ok2);
+    if(result.overall){
+      numOK++;
+      row.classList.add('ok');
+    } else if(hasPartial){
+      row.classList.add('partial');
+    } else {
+      row.classList.add('bad');
+    }
+
+    // Per-box feedback
+    if(!q.noSol){
+      if(result.ok1!==null){
+        f1.textContent=result.ok1?'\u2713 Correct':'\u2717 Incorrect';
+        f1.classList.add(result.ok1?'ok':'bad');
+      }
+      if(result.ok2!==null){
+        f2.textContent=result.ok2?'\u2713 Correct':'\u2717 Incorrect';
+        f2.classList.add(result.ok2?'ok':'bad');
+      }
+    } else {
+      if(!result.noSolOk){
+        f1.textContent='\u2717 Tick "No solution"';
+        f1.classList.add('bad');
+      }
+    }
+
+    // Disable inputs
+    a1.disabled=true;a2.disabled=true;
+
+    // Step-by-step for wrong answers
+    if(!result.overall){
+      var stepsHTML=
+        q.method==='nfl'?stepsNFL(q):
+        q.method==='cts'?stepsCTS(q):
+        stepsQF(q);
+
+      var ansDisp=q.noSol?'No real solutions':
+        dispAns(q.x1)+(q.x2?' &nbsp;or&nbsp; '+dispAns(q.x2):'');
+
+      sw.innerHTML=
+        '<div class="sbox">'+
+          '<div class="shdr">'+
+            '<span class="slbl">\uD83D\uDCDA Step-by-step solution</span>'+
+            '<span class="sans">'+ansDisp+'</span>'+
+          '</div>'+
+          '<div class="sbody">'+stepsHTML+'</div>'+
+        '</div>';
+      sw.classList.add('on');
+    }
+  });
+
+  var pct=Math.round(numOK/questions.length*100);
+  var em=pct===100?' \uD83C\uDF89':pct>=70?' \uD83D\uDE0A':pct>=40?' \uD83D\uDE10':' \uD83D\uDE15';
+  var sd=document.getElementById('scorebl');
+  sd.innerHTML='Score: <span class="snum">'+numOK+' / '+questions.length+'</span> ('+pct+'%)'+em;
+  sd.classList.add('on');
+  document.getElementById('chkbtn').disabled=true;
+}
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&questions.length>0){
+    var b=document.getElementById('chkbtn');
+    if(!b.disabled)checkAll();
+  }
+});
+</script>
+</body>
+</html>
